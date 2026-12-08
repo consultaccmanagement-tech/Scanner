@@ -385,7 +385,9 @@ class _KycScreenState extends State<KycScreen> {
           await File(r.images!.first).copy(path);
         }
       } catch (e) {
-        _snack('Scanner not available: $e');
+        if (!e.toString().toLowerCase().contains('cancel')) {
+          _snack('Auto scanner not ready yet. Please use Frame camera, or try again in a minute.');
+        }
       }
     } else {
       final x = await ImagePicker().pickImage(source: ImageSource.gallery);
