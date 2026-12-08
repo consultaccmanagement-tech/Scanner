@@ -10,6 +10,7 @@ import 'imaging.dart';
 import 'passport.dart';
 import 'scan_actions.dart';
 import 'store.dart';
+import 'warp.dart';
 
 /// Shows the pages of the current scan: reorder, rotate, filter, edit, save.
 class DocumentScreen extends StatefulWidget {
@@ -108,6 +109,21 @@ class _DocumentScreenState extends State<DocumentScreen> {
               onTap: () {
                 Navigator.pop(ctx);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => FilterScreen(start: i)));
+              }),
+          ListTile(
+              leading: const Icon(Icons.transform),
+              title: const Text('Straighten (4 points, or 6 for a bent passport)'),
+              onTap: () async {
+                Navigator.pop(ctx);
+                final out = await Navigator.push<String>(
+                    context, MaterialPageRoute(builder: (_) => StraightenScreen(path: p.originalPath, sixPoints: false)));
+                if (out != null) {
+                  p.path = out;
+                  p.originalPath = out;
+                  p.filter = 'Original';
+                  p.ocrText = null;
+                  st.changed();
+                }
               }),
           ListTile(
               leading: const Icon(Icons.rotate_right),

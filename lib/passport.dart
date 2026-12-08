@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 
 import 'imaging.dart';
 import 'store.dart';
+import 'warp.dart';
 
 // ---------------------------------------------------------------------------
 // Passport MRZ (the two lines of <<< text at the bottom of the photo page)
@@ -390,15 +391,31 @@ class _KycScreenState extends State<KycScreen> {
         }
       }
     } else {
-      final x = await ImagePicker().pickImage(source: ImageSource.gallery);
+      final x = await ImagePicker().pickImage(source: how == 'photo6' ? ImageSource.camera : ImageSource.gallery);
       if (x != null) {
         path = AppState.I.newWorkPath('jpg');
-        await File(path).writeAsBytes(await normalizeFile(x.path, maxSide: 2000));
+        await File(path).writeAsBytes(await normalizeFile(x.path, maxSide: 2600));
+        if (how == 'photo6' && mounted) {
+          path = await Navigator.push<String>(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => StraightenScreen(path: path!, sixPoints: k == CardKind.passport, passport: k == CardKind.passport)));
+        }
       }
     }
     if (path == null || !mounted) return;
     setState(() => shots[k] = path!);
     if (k == CardKind.passport) await _readMrz(path);
+  }
+
+  Future<void> _straighten(CardKind k) async {
+    final out = await Navigator.push<String>(
+        context,
+        MaterialPageRoute(
+            builder: (_) => StraightenScreen(path: shots[k]!, sixPoints: k == CardKind.passport, passport: k == CardKind.passport)));
+    if (out == null || !mounted) return;
+    setState(() => shots[k] = out);
+    if (k == CardKind.passport) await _readMrz(out);
   }
 
   Future<void> _readMrz(String path) async {
@@ -480,7 +497,16 @@ class _KycScreenState extends State<KycScreen> {
                 TextButton.icon(
                     onPressed: () => _capture(k, 'auto'), icon: const Icon(Icons.document_scanner, size: 18), label: const Text('Auto edge')),
                 TextButton.icon(
+                    onPressed: () => _capture(k, 'photo6'),
+                    icon: const Icon(Icons.linear_scale, size: 18),
+                    label: Text(k == CardKind.passport ? 'Photo + 6 points' : 'Photo + 4 points')),
+                TextButton.icon(
                     onPressed: () => _capture(k, 'gallery'), icon: const Icon(Icons.photo_library, size: 18), label: const Text('Gallery')),
+                if (p != null)
+                  TextButton.icon(
+                      onPressed: () => _straighten(k),
+                      icon: const Icon(Icons.transform, size: 18),
+                      label: const Text('Straighten')),
                 if (p != null)
                   TextButton.icon(
                       onPressed: () => setState(() {

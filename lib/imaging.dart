@@ -249,7 +249,10 @@ Uint8List _kycJob(Map<String, Object> a) {
   }
 
   for (final e in big) {
-    final im = place(e, 125, 88);
+    // An open passport (two pages, e.g. from the 6-point straighten) is tall.
+    final probe = _load(e['path'] as String);
+    final tall = probe.height > probe.width * 0.9;
+    final im = place(e, 125, tall ? 176 : 88);
     img.compositeImage(page, im, dstX: ((pageW - im.width) / 2).round(), dstY: y.round());
     y += im.height + mm(12);
   }
