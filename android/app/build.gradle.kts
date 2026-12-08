@@ -50,6 +50,7 @@ android {
     buildTypes {
         release {
             // Same key every build, so new versions install over old ones.
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (keyFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
