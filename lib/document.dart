@@ -548,6 +548,14 @@ class _SaveScreenState extends State<SaveScreen> {
           }),
         ),
         SwitchListTile(
+            title: const Text('Clean white background'),
+            subtitle: const Text('Removes grey paper tint and faint blue dots. Ink, signatures and chops stay.'),
+            value: o.cleanBg,
+            onChanged: (v) => setState(() {
+                  o.cleanBg = v;
+                  made = null;
+                })),
+        SwitchListTile(
             title: const Text('Smaller file (for email / WhatsApp)'),
             value: o.small,
             onChanged: (v) => setState(() {

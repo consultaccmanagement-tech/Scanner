@@ -214,14 +214,35 @@ Uint8List _rgbaToPngJob(Map<String, Object> a) {
 
 Future<Uint8List> rgbaToPng(Uint8List rgba, int w, int h) => compute(_rgbaToPngJob, {'px': rgba, 'w': w, 'h': h});
 
-/// Smaller JPEG for export ("small file" option).
+/// Turns the paper background pure white: light grey / off-white paper and
+/// faint light-blue specks become white. Real ink (dark or strongly
+/// coloured, e.g. signatures, chops, highlights) is kept.
+img.Image cleanBackground(img.Image im) {
+  for (final p in im) {
+    final r = p.r, g = p.g, b = p.b;
+    final mx = math.max(r, math.max(g, b)), mn = math.min(r, math.min(g, b));
+    final l = 0.299 * r + 0.587 * g + 0.114 * b;
+    final greyish = mx - mn < 40 && l > 200;
+    final faintBlue = b >= r && b >= g && l > 175 && mx - mn < 90;
+    if (greyish || faintBlue) {
+      p
+        ..r = 255
+        ..g = 255
+        ..b = 255;
+    }
+  }
+  return im;
+}
+
+/// JPEG for export, with optional size limit and background cleaning.
 Uint8List _shrinkJob(Map<String, Object> a) {
-  final im = _limit(_load(a['src'] as String), a['max'] as int);
+  var im = _limit(_load(a['src'] as String), a['max'] as int);
+  if (a['clean'] == true) im = cleanBackground(im);
   return img.encodeJpg(im, quality: a['q'] as int);
 }
 
-Future<Uint8List> shrinkForExport(String path, {required int maxSide, required int quality}) =>
-    compute(_shrinkJob, {'src': path, 'max': maxSide, 'q': quality});
+Future<Uint8List> shrinkForExport(String path, {required int maxSide, required int quality, bool clean = false}) =>
+    compute(_shrinkJob, {'src': path, 'max': maxSide, 'q': quality, 'clean': clean});
 
 /// KYC page: lays the given pictures on one A4 page at real-life size.
 /// [items] are (path, widthMm, heightMm) in order: passport, IC front, IC back.

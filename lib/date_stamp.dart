@@ -10,7 +10,7 @@ class DateStampSpec {
   Color ink = inkColors['Blue']!;
   String size = 'Medium';
   bool border = true;
-  bool rubber = true;
+  bool rubber = false;
   String bottomWords = '';
 }
 
@@ -90,16 +90,10 @@ Future<ui.Image> renderDateStamp(DateStampSpec s) async {
     // Punch small random gaps in the ink so it looks like a real rubber stamp.
     final rnd = math.Random(s.date.day * 31 + s.topWords.length);
     final clear = Paint()..blendMode = BlendMode.dstOut;
-    for (var i = 0; i < 1400; i++) {
+    for (var i = 0; i < 500; i++) {
       final r = rnd.nextDouble() * 3.2 + 0.6;
       clear.color = Color.fromRGBO(0, 0, 0, 0.35 + rnd.nextDouble() * 0.65);
       c.drawCircle(Offset(rnd.nextDouble() * w, rnd.nextDouble() * h), r, clear);
-    }
-    // A few faint streaks.
-    for (var i = 0; i < 6; i++) {
-      clear.color = const Color.fromRGBO(0, 0, 0, 0.25);
-      final x = rnd.nextDouble() * w;
-      c.drawRect(Rect.fromLTWH(x, 0, 3 + rnd.nextDouble() * 6, h), clear);
     }
   }
   final pic = rec.endRecording();
@@ -164,7 +158,8 @@ Future<DateStampSpec?> showDateStampDialog(BuildContext context, DateStampSpec s
                   onChanged: (v) => setS(() => s.border = v)),
               SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Rubber-stamp look'),
+                  title: const Text('Worn rubber-stamp look'),
+                  subtitle: const Text('Off = clean solid ink'),
                   value: s.rubber,
                   onChanged: (v) => setS(() => s.rubber = v)),
             ]),

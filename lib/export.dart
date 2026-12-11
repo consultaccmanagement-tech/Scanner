@@ -37,6 +37,7 @@ class ExportOptions {
   bool small = false;
   bool a4 = true;
   bool searchable = false;
+  bool cleanBg = true;
 }
 
 /// Makes the PDF bytes from the pages.
@@ -48,7 +49,7 @@ Future<Uint8List> buildPdf(List<ScanPage> pages, ExportOptions o, {void Function
     for (var i = 0; i < pages.length; i++) {
       progress?.call('Preparing page ${i + 1} of ${pages.length}...');
       final p = pages[i];
-      final bytes = await shrinkForExport(p.path, maxSide: o.small ? 1600 : 2600, quality: o.small ? 68 : 85);
+      final bytes = await shrinkForExport(p.path, maxSide: o.small ? 1600 : 2600, quality: o.small ? 68 : 85, clean: o.cleanBg);
       final image = pw.MemoryImage(bytes);
       final iw = image.width!.toDouble(), ih = image.height!.toDouble();
       final format = o.a4 ? PdfPageFormat.a4 : PdfPageFormat(PdfPageFormat.a4.width, PdfPageFormat.a4.width * ih / iw);
@@ -124,7 +125,7 @@ Future<List<File>> writeOutput(List<ScanPage> pages, ExportOptions o, {void Func
   final out = <File>[];
   for (var i = 0; i < pages.length; i++) {
     progress?.call('Saving picture ${i + 1} of ${pages.length}...');
-    final bytes = await shrinkForExport(pages[i].path, maxSide: o.small ? 1600 : 3000, quality: o.small ? 70 : 90);
+    final bytes = await shrinkForExport(pages[i].path, maxSide: o.small ? 1600 : 3000, quality: o.small ? 70 : 90, clean: o.cleanBg);
     final name = pages.length == 1 ? base : '$base - page ${i + 1}';
     var path = '${folder.path}/$name.jpg';
     var n = 2;
